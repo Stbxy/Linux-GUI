@@ -101,6 +101,12 @@ ros2 run demo_nodes_py listener
 - talker 持续输出 `Publishing: 'Hello World: N'`。
 - listener 持续输出 `I heard: [Hello World: N]`。
 
+## 验收记录（2026-11-29）
+
+- talker 正常发布 `Hello World`。
+- listener 能收到并打印 `I heard: [Hello World: N]`。
+- L3 基础通信通过。
+
 ## 排错
 
 - `ros2: command not found`：没有 `source /opt/ros/jazzy/setup.bash`。
