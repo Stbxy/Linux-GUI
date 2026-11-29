@@ -134,6 +134,57 @@ ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:=/dev/video0 -p
 - 画面绿色：加 MJPG 参数。
 - `/dev/video0` 不存在：回到第 0 步恢复 USB/IP。
 
+## rqt_image_view 报 No module named 'yaml'
+
+这通常不是 ROS 2 没装好，而是当前终端用了 **venv 的 Python**。
+
+先确认：
+
+~~~bash
+echo "$VIRTUAL_ENV"
+which python3
+python3 -c "import sys; print(sys.executable)"
+~~~
+
+逐行解释：
+
+- `echo "$VIRTUAL_ENV"`：如果输出 `/home/stbxy/robot-venv`，说明 venv 还激活着。
+- `which python3`：看当前用的是哪个 Python。
+- `python3 -c ...`：打印 Python 解释器的真实路径。
+
+如果指向 `robot-venv`，退出：
+
+~~~bash
+deactivate
+~~~
+
+逐行解释：
+
+- `deactivate`：退出 venv，回到系统 Python。
+
+然后重新加载 ROS 2：
+
+~~~bash
+source /opt/ros/jazzy/setup.bash
+ros2 run rqt_image_view rqt_image_view
+~~~
+
+逐行解释：
+
+- `source ...`：加载 ROS 2 环境。
+- `ros2 run ...`：启动图像查看器。
+
+如果系统 Python 仍缺 yaml：
+
+~~~bash
+sudo apt install -y python3-yaml
+~~~
+
+逐行解释：
+
+- `python3-yaml`：系统 Python 的 YAML 模块，rqt 需要它。
+
+> 最稳妥的方法：新开一个 Ubuntu 终端，不要激活 venv，直接 `source /opt/ros/jazzy/setup.bash`，再运行 rqt。
 ## 出处
 
 - v4l2_camera：<https://github.com/ros-drivers/v4l2_camera>
