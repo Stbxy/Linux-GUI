@@ -19,12 +19,13 @@
 | WSL | 3.0.5，WSLg 可用 |
 | Python | 3.12.3 |
 | 视觉/GUI | numpy 2.5.5、OpenCV 5.1.0、PySide6 6.12.0 |
-| 状态 | L0/L1 完成；L2 相机采集通过（MJPG）；L3 ROS 2 基础通信通过；标定未做 |
+| 状态 | L0/L1 完成；L2 相机采集通过（MJPG）；L3 ROS 2 基础通信 + `/image_raw` 相机话题通过；标定和 Qt-ROS 2 集成未做 |
 
 GitHub 仓库：<https://github.com/Stbxy/Linux-GUI>
 
 ## 文档
 
+- [项目说明.md](项目说明.md)：项目现状、架构、操作手册、对外讲解提纲
 - [指导.md](指导.md)：课程路线、每课步骤、验收标准、权威出处
 - [日志.md](日志.md)：每次对话与学习记录
 - [AUTHORS.md](AUTHORS.md)：代码来源、署名与第三方许可证
