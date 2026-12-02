@@ -54,7 +54,7 @@ python lessons/06_gui_controls/main.py
 | 暂停/继续 | 冻结/恢复画面；ROS 2 仍在后台接收 |
 | 截图 | 保存当前帧到 `captures/` |
 | 全屏 | 全屏显示 |
-| 空格键 | 暂停/继续 |
+| 空格键 | 固定暂停/继续，不会触发最后点击的按钮 |
 | Esc | 退出全屏 |
 
 截图路径：
@@ -66,7 +66,8 @@ python lessons/06_gui_controls/main.py
 Windows 对应：
 
 ```text
-D:DSHlinux-guicaptures```
+D:\DSH\linux-gui\captures\
+```
 
 ## 代码结构
 
@@ -75,6 +76,16 @@ D:DSHlinux-guicaptures```
 - `save_snapshot`：用 OpenCV 保存最新帧。
 - `toggle_fullscreen`：Qt 全屏切换。
 - `keyPressEvent`：空格暂停，Esc 退出全屏。
+
+## 空格键为什么会触发按钮
+
+Qt 的 `QPushButton` 获得键盘焦点后，按空格会“点击”这个按钮。
+最后点过“全屏”，空格就会切全屏；最后点过“继续”，空格就会暂停/继续。
+
+修复方式：
+
+- 三个按钮都设置 `setFocusPolicy(Qt.FocusPolicy.NoFocus)`，不接收键盘焦点；
+- 主窗口设置 `StrongFocus`，空格统一交给 `keyPressEvent`。
 
 ## 验收
 

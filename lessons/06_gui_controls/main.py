@@ -71,6 +71,7 @@ class MainWindow(QMainWindow):
         self.node = node
         self.setWindowTitle("Robot Vision GUI - ROS 2 /image_raw")
         self.resize(1000, 720)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         self.paused = False
         self.last_frame_bgr: Optional[np.ndarray] = None
@@ -98,6 +99,9 @@ class MainWindow(QMainWindow):
         self.fullscreen_button = QPushButton("全屏")
         self.fullscreen_button.clicked.connect(self.toggle_fullscreen)
         controls.addWidget(self.fullscreen_button)
+
+        for button in (self.pause_button, self.capture_button, self.fullscreen_button):
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         controls.addStretch(1)
         layout.addLayout(controls)
@@ -216,6 +220,7 @@ def main() -> int:
     app = QApplication(sys.argv)
     window = MainWindow(node)
     window.show()
+    window.setFocus()
     exit_code = app.exec()
 
     node.destroy_node()
