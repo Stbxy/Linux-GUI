@@ -1,17 +1,33 @@
 # RealSense 相机接入 Jetson
 
-## 先确认型号
+## 本项目：D455
 
-RealSense 常见型号：
+| 项目 | D455 |
+|---|---|
+| 类型 | 双目立体深度 + RGB |
+| 深度范围 | 约 0.4–6 m |
+| 深度分辨率 | 最高 1280×720 |
+| RGB 分辨率 | 最高 1280×800 |
+| IMU | 有 |
+| 接口 | USB-C，USB 3.1 |
+
+D455 比 D435 深度范围更远，适合机器人导航、避障、抓取。
+
+注意：
+
+- 必须用 **USB 3 数据线**，很多 USB-C 线只有 USB 2；
+- D455 功耗不低，Jetson USB 口供电不足时会有掉流/重启；
+- 深度最近约 0.4 m，太近会没有有效深度。
+
+---
+
+## 其他常见型号
 
 | 型号 | 特点 |
 |---|---|
 | D435 / D435i | 双目深度 + RGB；D435i 带 IMU |
-| D455 | 深度范围更远，带 IMU |
 | D405 | 近距离，适合机械臂/手眼 |
 | D415 | 深度 + RGB，视野较窄 |
-
-先看相机背面标签，确认具体型号。
 
 ---
 
@@ -107,6 +123,21 @@ ros2 launch realsense2_camera rs_launch.py
 - `realsense2_camera`：RealSense ROS 2 包。
 - `rs_launch.py`：默认启动文件。
 
+D455 常用参数：
+
+~~~bash
+ros2 launch realsense2_camera rs_launch.py enable_color:=true enable_depth:=true enable_imu:=true align_depth.enable:=true
+~~~
+
+逐行解释：
+
+- `enable_color:=true`：开彩色流。
+- `enable_depth:=true`：开深度流。
+- `enable_imu:=true`：开 D455 的 IMU。
+- `align_depth.enable:=true`：把深度对齐到彩色坐标系。
+
+如果 `enable_imu` 报参数不存在，先去掉它，用默认 launch，后面再查 IMU 参数。
+
 ---
 
 ## 第 4 步：确认话题
@@ -129,6 +160,7 @@ ros2 topic list | grep camera
 /camera/depth/camera_info
 /camera/depth/color/points
 /camera/aligned_depth_to_color/image_raw
+/camera/imu
 ~~~
 
 查看彩色图频率：
