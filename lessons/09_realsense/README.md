@@ -1,0 +1,192 @@
+# RealSense 相机接入 Jetson
+
+## 先确认型号
+
+RealSense 常见型号：
+
+| 型号 | 特点 |
+|---|---|
+| D435 / D435i | 双目深度 + RGB；D435i 带 IMU |
+| D455 | 深度范围更远，带 IMU |
+| D405 | 近距离，适合机械臂/手眼 |
+| D415 | 深度 + RGB，视野较窄 |
+
+先看相机背面标签，确认具体型号。
+
+---
+
+## 重要：RealSense 不是普通 USB 摄像头
+
+它是深度相机，不是 UVC 摄像头。
+
+| 项目 | 普通 USB 相机 | RealSense |
+|---|---|---|
+| 驱动 | UVC / usb_cam | librealsense / realsense2_camera |
+| 话题 | `/image_raw` | `/camera/color/image_raw` 等 |
+| 数据 | 彩色图 | 彩色 + 深度 + IR（部分带 IMU） |
+| 标定 | 棋盘格 | 出厂标定 + 可选重标 |
+
+所以现在的 `usb_cam` + `/image_raw` 不能直接套用。
+
+---
+
+## 第 1 步：确认 USB 3
+
+RealSense 深度流需要 USB 3。
+
+~~~bash
+lsusb | grep -i Intel
+lsusb -t
+~~~
+
+逐行解释：
+
+- `lsusb | grep -i Intel`：应看到 Intel RealSense 设备。
+- `lsusb -t`：看 USB 速率。
+
+关键：
+
+- `5000M` 才是 USB 3；
+- `480M` 是 USB 2，深度流会不正常或直接失败。
+
+如果只有 480M：
+
+- 换蓝色 USB 3 口；
+- 换 USB 3 数据线；
+- 不要接在 USB 2 hub 上；
+- 不要用劣质延长线。
+
+---
+
+## 第 2 步：安装驱动
+
+先看 Jetson 的 Ubuntu/ROS 2 版本：
+
+~~~bash
+lsb_release -a
+~~~
+
+### 优先尝试 ROS 2 包
+
+~~~bash
+sudo apt update
+sudo apt install -y ros-$ROS_DISTRO-realsense2-camera
+~~~
+
+逐行解释：
+
+- `$ROS_DISTRO`：当前 ROS 2 发行版，如 `humble`、`jazzy`。
+- `ros-$ROS_DISTRO-realsense2-camera`：Intel RealSense 的 ROS 2 驱动。
+
+如果 apt 没有 ARM64 包，或版本不匹配，就需要从源码编译 librealsense + realsense2_camera。
+
+### Jetson 源码编译注意
+
+Jetson 上常见做法：
+
+- 用 `librealsense` 的 RSUSB 后端；
+- 编译时加 `-DFORCE_RSUSB_BACKEND=ON`；
+- 安装 udev 规则；
+- 再编译 ROS 2 wrapper。
+
+具体命令等确认 JetPack/Ubuntu 版本后再给，避免版本不匹配。
+
+---
+
+## 第 3 步：启动
+
+~~~bash
+source /opt/ros/$ROS_DISTRO/setup.bash
+ros2 launch realsense2_camera rs_launch.py
+~~~
+
+逐行解释：
+
+- `source ...`：加载 ROS 2。
+- `ros2 launch`：启动 launch 文件。
+- `realsense2_camera`：RealSense ROS 2 包。
+- `rs_launch.py`：默认启动文件。
+
+---
+
+## 第 4 步：确认话题
+
+~~~bash
+ros2 topic list | grep camera
+~~~
+
+逐行解释：
+
+- `ros2 topic list`：列出话题。
+- `grep camera`：只看相机相关。
+
+常见话题：
+
+~~~text
+/camera/color/image_raw
+/camera/color/camera_info
+/camera/depth/image_rect_raw
+/camera/depth/camera_info
+/camera/depth/color/points
+/camera/aligned_depth_to_color/image_raw
+~~~
+
+查看彩色图频率：
+
+~~~bash
+ros2 topic hz /camera/color/image_raw
+~~~
+
+---
+
+## 第 5 步：用 rqt 看
+
+~~~bash
+ros2 run rqt_image_view rqt_image_view
+~~~
+
+选择：
+
+- `/camera/color/image_raw`：彩色；
+- `/camera/depth/image_rect_raw`：深度伪彩色。
+
+---
+
+## 第 6 步：让 Qt GUI 显示 RealSense
+
+当前 Qt 代码订阅的是 `/image_raw`。
+RealSense 彩色话题是 `/camera/color/image_raw`。
+
+把代码里的：
+
+~~~python
+"/image_raw"
+~~~
+
+改成：
+
+~~~python
+"/camera/color/image_raw"
+~~~
+
+或者把话题做成命令行参数，后面再讲。
+
+---
+
+## 标定
+
+RealSense 出厂自带内参和深度对齐参数，`camera_info` 通常可用。
+
+- 只显示彩色/深度：先用出厂标定；
+- 做精确测量、抓取、手眼标定：再考虑重标；
+- 棋盘格标定主要针对 RGB 相机，不能代替深度相机的出厂标定。
+
+---
+
+## 排错
+
+- `lsusb` 没有 Intel：线/口/供电问题。
+- 只有 480M：不是 USB 3。
+- `realsense2_camera` 找不到：没装或没 source。
+- 有话题但没图：看 launch 终端报错。
+- 深度图全黑：距离超出范围或 USB 带宽不足。
