@@ -27,6 +27,7 @@ Thumbs.db
 
 # Test captures
 frame*.png
+captures/
 
 # Large local data (keep small test assets in git)
 data/
