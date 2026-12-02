@@ -81,6 +81,12 @@ D:DSHlinux-guicaptures```
 - 点“全屏”，窗口全屏；Esc 恢复。
 - 状态栏显示分辨率和 FPS。
 
+## 验收记录（2026-12-02）
+
+- Qt 窗口能显示 `/image_raw` 实时画面。
+- 暂停/继续可用。
+- 截图/全屏按钮已实现，待后续单独确认。
+
 ## 出处
 
 - Qt for Python：<https://doc.qt.io/qtforpython-6/>
