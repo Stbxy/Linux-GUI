@@ -32,8 +32,25 @@
 4. 相机是 CSI 还是 USB；
 5. 是否提供预装镜像下载链接。
 
----
+## WSL 里的东西哪些能带走
 
+| 能带走 | 不能直接带走 |
+|---|---|
+| Python 源码、Git 仓库 | x86 的 `robot-venv` |
+| Qt/OpenCV/ROS 2 代码 | x86 的 `.so`、wheel |
+| 文档、日志、棋盘格 PDF | WSLg、usbipd 透传 |
+| 话题/节点/标定流程 | 笔记本相机和它的标定 |
+
+正确做法：
+
+- 代码用 Git 同步到 Jetson；
+- 在 Jetson 上按 ARM64 重新建 venv；
+- 厂商镜像优先，不要覆盖现成环境；
+- 相机从 `usb_cam` 换成 `realsense2_camera`。
+
+WSL 不是白做：它是试验台；Jetson 是机器人目标机。
+
+---
 ## 先确认 6 件事
 
 在 Jetson 上执行：
