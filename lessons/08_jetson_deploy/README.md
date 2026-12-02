@@ -2,12 +2,35 @@
 
 ## 已确认
 
-- 机器人主控：**Jetson Orin NX**。
-- 载板：**CLB**（具体厂商/型号待确认）。
+- 套件：**创乐博 MAKERobo Jetson Orin NX CLB 开发者套件**。
+- 主控：**Jetson Orin NX**。
+- 载板：创乐博 CLB 载板。
 - 当前开发环境仍是 Windows + WSL2；Jetson 是另一台 ARM64 Linux 机器。
 
-“CLB”通常是载板型号/厂商缩写，不等于 Orin NX  module 本身。  
-载板决定 USB、CSI、HDMI、网口、M.2、供电和散热，必须看载板手册。
+“CLB”是创乐博套件的载板/型号命名，不是 NVIDIA 官方模块名。
+
+载板决定 USB、CSI、HDMI、网口、M.2、供电和散热，具体接口以套件手册为准。
+
+## 第一原则：先用创乐博的镜像和文档
+
+这套是**厂商套件**，不是裸 NVIDIA 开发板。
+
+优先使用创乐博提供的 JetPack 镜像、烧录说明和示例环境，不要直接拿 NVIDIA 通用镜像覆盖。
+
+原因：
+
+- 载板的 USB/CSI/HDMI/网口驱动可能经过厂商适配；
+- 套件相机可能是 CSI，需要 Argus/GStreamer；
+- 厂商镜像里可能已经装好 ROS 2、CUDA、TensorRT、DeepStream 示例；
+- 直接刷通用镜像，可能出现 CSI 相机不工作、网口不通、风扇不受控。
+
+先翻套件开发指南，确认：
+
+1. 推荐的 JetPack 版本；
+2. 烧录到 NVMe 还是 SD/eMMC；
+3. 默认用户名/密码；
+4. 相机是 CSI 还是 USB；
+5. 是否提供预装镜像下载链接。
 
 ---
 
@@ -118,6 +141,22 @@ gst-inspect-1.0 nvarguscamerasrc
 - `gst-inspect-1.0`：查看 GStreamer 插件。
 - `nvarguscamerasrc`：NVIDIA CSI 相机源。
 
+先做一次不显示画面的采集测试：
+
+```bash
+gst-launch-1.0 nvarguscamerasrc sensor-id=0 num-buffers=60 ! fakesink
+```
+
+逐行解释：
+
+- `gst-launch-1.0`：运行 GStreamer 管道。
+- `nvarguscamerasrc`：NVIDIA CSI 相机源。
+- `sensor-id=0`：第一个 CSI 相机。
+- `num-buffers=60`：采 60 帧后退出。
+- `fakesink`：不显示，只测试能不能采集。
+
+如果能正常退出，说明 CSI 相机和驱动通了。
+
 CSI 相机通常要用：
 
 - `nvarguscamerasrc`
@@ -125,6 +164,8 @@ CSI 相机通常要用：
 - 或支持 CSI 的 ROS 2 节点
 
 不能直接套用现在笔记本 USB 相机的命令。
+
+> 插拔 CSI 排线前必须断电；排线方向和卡扣按套件手册，接反可能损坏相机或载板。
 
 ---
 
