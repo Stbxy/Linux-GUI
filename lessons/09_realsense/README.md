@@ -324,6 +324,40 @@ WSLg 会尝试打开窗口；如果 OpenGL/USB 报错，不一定是相机坏了
 - Viewer 打不开：用 Windows 原生 RealSense Viewer 验证硬件。
 
 ---
+## WSL 下提高分辨率和帧率
+
+分辨率和帧率由 profile 决定：
+
+~~~text
+rgb_camera.color_profile:=宽x高x帧率
+~~~
+
+不要一次跳到最高，按阶梯测试：
+
+| 顺序 | profile | 说明 |
+|---|---|---|
+| 1 | `640x480x15` | 已验证稳定 |
+| 2 | `848x480x30` | 带宽适中 |
+| 3 | `1280x720x15` | 高分辨率低帧率 |
+| 4 | `1280x720x30` | 最高常用组合 |
+
+每次只改一个 profile，观察：
+
+- 终端 A 是否出现 `Frame Corrupted`；
+- `ros2 topic hz` 是否接近目标帧率；
+- rqt/Qt 画面是否花屏、撕裂。
+
+示例：
+
+~~~bash
+ros2 launch realsense2_camera rs_launch.py enable_depth:=false enable_infra1:=false enable_infra2:=false rgb_camera.color_profile:=1280x720x30
+~~~
+
+如果能稳定 30fps，再用最高档；一旦出现 Corrupted，退回上一档。
+
+> 低光照下自动曝光可能主动降帧；测试时保证照明。
+
+---
 ## 排错
 
 - `lsusb` 没有 Intel：线/口/供电问题。
