@@ -184,6 +184,9 @@ ros2 topic list | grep camera
 /camera/imu
 ~~~
 
+> 实际 launch 可能把命名空间和相机名都叫 `camera`，于是话题变成 `/camera/camera/color/image_raw`。
+> 不要硬编码，先 `ros2 topic list | grep camera`，以实际输出为准。
+
 查看彩色图频率：
 
 ~~~bash
@@ -216,11 +219,13 @@ RealSense 彩色话题是 `/camera/color/image_raw`。
 "/image_raw"
 ~~~
 
-改成：
+改成实际话题，例如：
 
 ~~~python
 "/camera/color/image_raw"
 ~~~
+
+如果 `ros2 topic list` 显示的是 `/camera/camera/color/image_raw`，就填两层的那个。
 
 或者把话题做成命令行参数，后面再讲。
 
