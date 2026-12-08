@@ -322,10 +322,11 @@ class MainWindow(QMainWindow):
             self.status_label.setText("截图保存失败")
             return
 
-        self.refresh_gallery(select_name=name)
+        self.selected_capture = None
+        self.refresh_gallery()
         self.current_score = 0
         self.update_stars()
-        self.status_label.setText(f"已截图：{name}，请打分")
+        self.status_label.setText(f"已截图：{name}，右侧截图库可打分")
 
     def set_score(self, value: int) -> None:
         self.current_score = value
@@ -352,7 +353,8 @@ class MainWindow(QMainWindow):
         item = self.item_by_name.get(name)
         if item is not None:
             item.setText(f"{name} {'★' * self.current_score}")
-        self.status_label.setText(f"已保存评分：{name} = {self.current_score} 星")
+        self.selected_capture = None
+        self.status_label.setText(f"已保存评分：{name} = {self.current_score} 星，已返回实时")
 
     def return_live(self) -> None:
         self.selected_capture = None
