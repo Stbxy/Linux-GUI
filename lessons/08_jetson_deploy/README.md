@@ -50,6 +50,29 @@
 
 WSL 不是白做：它是试验台；Jetson 是机器人目标机。
 
+## 先确认自己在哪台机器
+
+很多问题是“命令跑错机器”。先在终端执行：
+
+~~~bash
+hostname
+uname -m
+cat /etc/nv_tegra_release
+~~~
+
+判断：
+
+| 结果 | 机器 |
+|---|---|
+| `x86_64`，没有 `/etc/nv_tegra_release` | WSL/普通 PC |
+| `aarch64`，有 `/etc/nv_tegra_release` | Jetson |
+
+`lsusb` 只显示**当前这台机器**的 USB 设备。
+D455 插在 Jetson 上，在 WSL 里执行 `lsusb` 当然看不到。
+
+如果你现在提示符是 `stbxy@localhost`，且 `/etc/nv_tegra_release` 不存在，
+那你在 WSL，不在 Jetson。
+
 ---
 ## 先确认 6 件事
 
