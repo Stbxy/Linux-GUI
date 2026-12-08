@@ -44,8 +44,29 @@ D455 比 D435 深度范围更远，适合机器人导航、避障、抓取。
 
 所以现在的 `usb_cam` + `/image_raw` 不能直接套用。
 
----
+## 需要安装“官方工具”吗
 
+先区分两个“官方”：
+
+| 官方 | 工具 | 对 D455 是否必需 |
+|---|---|---|
+| Intel RealSense | `librealsense` SDK | **必需**（ROS 2 驱动依赖它） |
+| Intel RealSense | `realsense-viewer` | 非必需，但推荐用来验证画面/深度/固件 |
+| Intel RealSense | `rs-fw-update` | 非必需，只有升级固件才用 |
+| NVIDIA Jetson | JetPack / L4T / CUDA | 系统基础，必需 |
+| NVIDIA Jetson | `nvarguscamerasrc` / Argus | **CSI 相机才需要**，D455 不需要 |
+
+结论：
+
+- 只让 ROS 2 出图：需要 `librealsense` + `realsense2_camera`；
+- 想先确认相机好坏：装 `realsense-viewer` 很方便，但不是运行必需；
+- D455 是 USB 相机，不走 NVIDIA Argus，不需要 `nvarguscamerasrc`；
+- 固件升级有风险，没问题就不要乱刷。
+
+如果 `realsense2_camera` 的 apt 包已经带了 `librealsense`，就不必单独装 SDK；
+如果没有 ARM64 包，才从源码编译 `librealsense`。
+
+---
 ## 第 1 步：确认 USB 3
 
 RealSense 深度流需要 USB 3。
