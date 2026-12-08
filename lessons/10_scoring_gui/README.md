@@ -31,6 +31,18 @@ cd /mnt/d/DSH/linux-gui
 python lessons/10_scoring_gui/main.py
 ```
 
+如果相机是 RealSense D455，先确认实际话题：
+
+```bash
+ros2 topic list | grep camera
+```
+
+然后：
+
+```bash
+python lessons/10_scoring_gui/main.py --topic /camera/camera/color/image_raw
+```
+
 逐行解释：
 
 - `export ...LOCALHOST`：两个终端一致。
@@ -39,6 +51,9 @@ python lessons/10_scoring_gui/main.py
 - `export PYTHONPATH=...`：让 venv 看到系统 ROS 依赖。
 - `cd ...`：进入项目。
 - `python ...`：启动画面 + 打分界面。
+- `--topic ...`：指定 ROS 2 图像话题；D455 常用 `/camera/camera/color/image_raw`，以 `ros2 topic list` 为准。
+
+> 两个终端的 `ROS_AUTOMATIC_DISCOVERY_RANGE` 要一致；相机 launch 没设置时，GUI 也不要单独设置。
 
 ## 使用流程
 

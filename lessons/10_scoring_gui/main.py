@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 import threading
@@ -35,7 +36,7 @@ from PySide6.QtWidgets import (
 
 
 class ImageSubscriber(Node):
-    def __init__(self) -> None:
+    def __init__(self, topic: str = "/image_raw") -> None:
         super().__init__("qt_image_viewer")
         self.bridge = CvBridge()
         self.lock = threading.Lock()
@@ -44,11 +45,11 @@ class ImageSubscriber(Node):
 
         self.subscription = self.create_subscription(
             Image,
-            "/image_raw",
+            topic,
             self.on_image,
             qos_profile_sensor_data,
         )
-        self.get_logger().info("subscribed to /image_raw")
+        self.get_logger().info(f"subscribed to {topic}")
 
     def on_image(self, msg: Image) -> None:
         try:
@@ -383,8 +384,12 @@ class MainWindow(QMainWindow):
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic", default="/image_raw")
+    args, qt_args = parser.parse_known_args()
+
     rclpy.init(args=None)
-    node = ImageSubscriber()
+    node = ImageSubscriber(args.topic)
 
     spin_thread = threading.Thread(
         target=rclpy.spin,
@@ -393,7 +398,7 @@ def main() -> int:
     )
     spin_thread.start()
 
-    app = QApplication(sys.argv)
+    app = QApplication([sys.argv[0]] + qt_args)
     window = MainWindow(node)
     window.show()
     window.setFocus()
