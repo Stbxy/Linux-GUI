@@ -236,6 +236,89 @@ RealSense 出厂自带内参和深度对齐参数，`camera_info` 通常可用�
 
 ---
 
+## 在 WSL 里测试（不推荐作为长期方案）
+
+WSL 默认看不到 USB，需要 usbipd 透传。
+D455 是高带宽、多接口设备，USB/IP 可能不稳定；这里只适合“先验证”，长期请用 Jetson 原生或原生 Ubuntu。
+
+### 1. Windows 管理员 PowerShell
+
+~~~powershell
+usbipd list
+~~~
+
+找到 D455 的 BUSID，然后：
+
+~~~powershell
+usbipd bind --busid <BUSID>
+usbipd attach --wsl --busid <BUSID>
+~~~
+
+逐行解释：
+
+- `usbipd list`：找 D455 的 BUSID 和状态。
+- `usbipd bind`：第一次共享需要，管理员权限。
+- `usbipd attach --wsl`：把设备接到 WSL。
+
+### 2. WSL 里加载模块并确认
+
+~~~bash
+sudo modprobe usbip_core
+sudo modprobe vhci_hcd
+lsusb
+lsusb -t
+~~~
+
+逐行解释：
+
+- `sudo modprobe usbip_core`：加载 USB/IP 核心。
+- `sudo modprobe vhci_hcd`：加载虚拟 USB 控制器。
+- `lsusb`：应出现 Intel RealSense。
+- `lsusb -t`：D455 应为 `5000M`，不是 `480M`。
+
+### 3. 安装 librealsense
+
+~~~bash
+sudo apt update
+sudo apt install -y librealsense2-utils librealsense2-dev librealsense2-udev-rules
+~~~
+
+逐行解释：
+
+- `librealsense2-utils`：`rs-enumerate-devices`、`realsense-viewer` 等工具。
+- `librealsense2-dev`：开发头文件。
+- `librealsense2-udev-rules`：普通用户访问相机的 udev 规则。
+
+如果包名不存在，先：
+
+~~~bash
+apt-cache search librealsense
+~~~
+
+### 4. 测试
+
+~~~bash
+rs-enumerate-devices
+~~~
+
+能列出 D455 和流配置，说明 SDK 认到了。
+
+图形化：
+
+~~~bash
+realsense-viewer
+~~~
+
+WSLg 会尝试打开窗口；如果 OpenGL/USB 报错，不一定是相机坏了，是 WSL 透传限制。
+
+### 5. 如果失败
+
+- `lsusb` 有 Intel，但 `rs-enumerate-devices` 找不到：USB/IP 兼容性问题；
+- 只有 `480M`：先换 USB 3 口/线；
+- 深度流掉帧/花屏：WSL 透传带宽不足；
+- Viewer 打不开：用 Windows 原生 RealSense Viewer 验证硬件。
+
+---
 ## 排错
 
 - `lsusb` 没有 Intel：线/口/供电问题。
